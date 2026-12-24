@@ -1,0 +1,157 @@
+<section class="page-heading detail-page-heading">
+  <div>
+    <a class="back-link" routerLink="/tickets">
+      <span aria-hidden="true">←</span> All tickets
+    </a>
+    @if (ticket(); as current) {
+      <p class="eyebrow">TICKET / #{{ current.id.slice(0, 8) }}</p>
+      <h1>{{ current.title }}</h1>
+      <p class="page-description">
+        Created {{ current.createdAt | date: 'MMM d, y' }}
+      </p>
+    } @else {
+      <p class="eyebrow">TICKET DETAILS</p>
+      <h1>Ticket details</h1>
+    }
+  </div>
+  @if (ticket(); as current) {
+    <div class="detail-heading-actions">
+      <a class="button button-secondary" [routerLink]="['/tickets', current.id, 'edit']">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m12.9 4.1 3 3M4 16l3.5-.8L16 6.7a2.1 2.1 0 0 0-3-3L4.5 12.2 4 16Z" />
+        </svg>
+        Edit ticket
+      </a>
+    </div>
+  }
+</section>
+
+@if (loading()) {
+  <div class="detail-loading">
+    <span></span><span></span><span></span>
+    <p>Loading ticket…</p>
+  </div>
+} @else if (error() && !ticket()) {
+  <div class="detail-error empty-state" role="alert">
+    <div class="empty-icon error-icon">!</div>
+    <h3>Ticket unavailable</h3>
+    <p>{{ error() }}</p>
+    <button class="button button-secondary" type="button" (click)="retryLoad()">
+      Try again
+    </button>
+    <a class="button button-secondary" routerLink="/tickets">Back to tickets</a>
+  </div>
+} @else if (ticket(); as current) {
+  @if (error()) {
+    <div class="detail-alert" role="alert">{{ error() }}</div>
+  }
+
+  <div class="detail-layout">
+    <section class="detail-card">
+      <div class="detail-card-heading">
+        <div>
+          <p class="eyebrow">OVERVIEW</p>
+          <h2>Ticket information</h2>
+        </div>
+        <span class="ticket-id">#{{ current.id.slice(0, 8) }}</span>
+      </div>
+
+      <div class="detail-properties">
+        <div class="property-row">
+          <span class="property-label">Status</span>
+          <div class="status-editor">
+            <label class="sr-only" for="inline-status">Change ticket status</label>
+            <select
+              id="inline-status"
+              [formControl]="statusControl"
+              (change)="changeStatus()"
+              [disabled]="statusSaving() || deleting()"
+            >
+              @for (status of statuses; track status.value) {
+                <option [value]="status.value">{{ status.label }}</option>
+              }
+            </select>
+            @if (statusSaving()) {
+              <span class="mini-spinner" aria-label="Saving status"></span>
+            }
+          </div>
+        </div>
+
+        <div class="property-row">
+          <span class="property-label">Priority</span>
+          <span class="priority-badge" [class]="'priority-badge priority-' + current.priority">
+            <span class="priority-indicator"></span>
+            {{ current.priority | titlecase }}
+          </span>
+        </div>
+
+        <div class="property-row">
+          <span class="property-label">Assignee</span>
+          @if (current.assignee) {
+            <span class="detail-assignee">
+              <span class="assignee-avatar">{{ current.assignee.slice(0, 1).toUpperCase() }}</span>
+              {{ current.assignee }}
+            </span>
+          } @else {
+            <span class="property-muted">Unassigned</span>
+          }
+        </div>
+
+        <div class="property-row">
+          <span class="property-label">Created</span>
+          <span class="property-value">{{ current.createdAt | date: 'MMM d, y · h:mm a' }}</span>
+        </div>
+
+        <div class="property-row">
+          <span class="property-label">Last updated</span>
+          <span class="property-value">{{ current.updatedAt | date: 'MMM d, y · h:mm a' }}</span>
+        </div>
+      </div>
+
+      <div class="description-section">
+        <h3>Description</h3>
+        @if (current.description) {
+          <p>{{ current.description }}</p>
+        } @else {
+          <p class="property-muted">No description has been added.</p>
+        }
+      </div>
+    </section>
+
+    <aside class="detail-side-card">
+      <div class="side-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3.5 19 7v5.3c0 4.3-2.9 7-7 8.7-4.1-1.7-7-4.4-7-8.7V7l7-3.5Z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </div>
+      <h3>Keep work moving</h3>
+      <p>Update the status as this ticket progresses so your workspace stays current.</p>
+      <div class="side-divider"></div>
+      <div class="updated-label">
+        <span>Last updated</span>
+        <strong>{{ current.updatedAt | date: 'MMM d, y' }}</strong>
+      </div>
+    </aside>
+  </div>
+
+  <section class="delete-zone">
+    <div>
+      <h3>Danger zone</h3>
+      <p>Deleting a ticket permanently removes it from this workspace.</p>
+    </div>
+    <button
+      class="button button-danger"
+      type="button"
+      (click)="deleteTicket()"
+      [disabled]="deleting() || statusSaving()"
+    >
+      @if (deleting()) {
+        <span class="button-spinner danger-spinner"></span>
+        Deleting…
+      } @else {
+        Delete ticket
+      }
+    </button>
+  </section>
+}

@@ -1,0 +1,103 @@
+<section class="stats-section" aria-label="Ticket summary">
+  <div class="stats-heading">
+    <div>
+      <p class="eyebrow">OVERVIEW</p>
+      <h2>Work at a glance</h2>
+    </div>
+    @if (ticketApi.statsError() && ticketApi.stats()) {
+      <span class="stats-refresh-error" role="status">
+        Summary couldn’t refresh
+        <button class="text-button" type="button" (click)="ticketApi.refreshStats()">
+          Retry
+        </button>
+      </span>
+    } @else if (ticketApi.statsLoading()) {
+      <span class="live-indicator"><span></span> Updating</span>
+    } @else if (ticketApi.stats()) {
+      <span class="live-indicator"><span></span> Live summary</span>
+    }
+  </div>
+
+  @if (ticketApi.stats(); as stats) {
+    <div class="stats-grid" aria-live="polite">
+      <article class="stat-card stat-total">
+        <div class="stat-icon total-icon" aria-hidden="true">#</div>
+        <div class="stat-copy">
+          <span class="stat-label">Total tickets</span>
+          <strong>{{ stats.total }}</strong>
+        </div>
+        <span class="stat-caption">All work items</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon open-icon" aria-hidden="true">
+          <span></span>
+        </div>
+        <div class="stat-copy">
+          <span class="stat-label">Open</span>
+          <strong>{{ stats.byStatus.open }}</strong>
+        </div>
+        <span class="stat-caption">Ready to pick up</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon progress-icon" aria-hidden="true">
+          <span></span>
+        </div>
+        <div class="stat-copy">
+          <span class="stat-label">In progress</span>
+          <strong>{{ stats.byStatus.in_progress }}</strong>
+        </div>
+        <span class="stat-caption">Being worked on</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon done-icon" aria-hidden="true">
+          <span></span>
+        </div>
+        <div class="stat-copy">
+          <span class="stat-label">Done</span>
+          <strong>{{ stats.byStatus.done }}</strong>
+        </div>
+        <span class="stat-caption">Completed tickets</span>
+      </article>
+
+      <article class="stat-card priority-card">
+        <div class="priority-title">
+          <span class="stat-label">By priority</span>
+          <span class="priority-total">{{ stats.total }} total</span>
+        </div>
+        <div class="priority-breakdown">
+          <div class="priority-count">
+            <span class="priority-dot low-dot"></span>
+            <span>Low</span>
+            <strong>{{ stats.byPriority.low }}</strong>
+          </div>
+          <div class="priority-count">
+            <span class="priority-dot medium-dot"></span>
+            <span>Medium</span>
+            <strong>{{ stats.byPriority.medium }}</strong>
+          </div>
+          <div class="priority-count">
+            <span class="priority-dot high-dot"></span>
+            <span>High</span>
+            <strong>{{ stats.byPriority.high }}</strong>
+          </div>
+        </div>
+      </article>
+    </div>
+  } @else if (ticketApi.statsLoading()) {
+    <div class="stats-grid stats-skeleton" aria-label="Loading ticket summary">
+      @for (card of [1, 2, 3, 4, 5]; track card) {
+        <div class="skeleton-card"><span></span><span></span></div>
+      }
+    </div>
+  } @else {
+    <div class="stats-error" role="status">
+      <span>{{ ticketApi.statsError() || 'Ticket summary is unavailable.' }}</span>
+      <button class="text-button" type="button" (click)="ticketApi.refreshStats()">
+        Retry
+      </button>
+    </div>
+  }
+</section>

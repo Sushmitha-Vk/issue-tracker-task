@@ -1,0 +1,151 @@
+<section class="page-heading form-page-heading">
+  <div>
+    <a class="back-link" routerLink="/tickets">
+      <span aria-hidden="true">←</span> All tickets
+    </a>
+    <h1>{{ isEdit ? 'Edit ticket' : 'Create a ticket' }}</h1>
+    <p class="page-description">
+      {{ isEdit ? 'Update the details and keep everyone in sync.' : 'Capture the details so the right work can get moving.' }}
+    </p>
+  </div>
+</section>
+
+@if (loading()) {
+  <div class="form-loading">
+    <span></span><span></span><span></span>
+    <p>Loading ticket details…</p>
+  </div>
+} @else if (error() && isEdit && !form.controls.title.value) {
+  <div class="form-alert" role="alert">
+    <strong>Couldn’t open this ticket</strong>
+    <span>{{ error() }}</span>
+    <button class="button button-secondary" type="button" (click)="retryLoad()">
+      Try again
+    </button>
+    <a class="button button-secondary" routerLink="/tickets">Back to tickets</a>
+  </div>
+} @else {
+  <form class="editor-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="editor-card-heading">
+      <div>
+        <h2>Ticket details</h2>
+        <p>Fields marked with <span class="required-mark">*</span> are required.</p>
+      </div>
+      @if (isEdit) {
+        <span class="edit-reference">#{{ ticketId?.slice(0, 8) }}</span>
+      }
+    </div>
+
+    @if (error()) {
+      <div class="form-alert inline-alert" role="alert">
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <div class="form-field">
+      <label for="ticket-title">Title <span class="required-mark">*</span></label>
+      <input
+        id="ticket-title"
+        type="text"
+        formControlName="title"
+        maxlength="120"
+        placeholder="e.g. Add export to the reports page"
+        [class.field-invalid]="form.controls.title.invalid && (form.controls.title.touched || submitted())"
+        [attr.aria-invalid]="form.controls.title.invalid && (form.controls.title.touched || submitted())"
+      />
+      @if (form.controls.title.touched || submitted()) {
+        @if (form.controls.title.hasError('required')) {
+          <span class="field-error">A title is required.</span>
+        } @else if (form.controls.title.hasError('minlength')) {
+          <span class="field-error">Use at least 3 characters.</span>
+        } @else if (form.controls.title.hasError('maxlength')) {
+          <span class="field-error">Keep the title under 120 characters.</span>
+        }
+      } @else {
+        <span class="field-hint">Keep it short and easy to scan.</span>
+      }
+    </div>
+
+    <div class="form-field">
+      <div class="label-line">
+        <label for="ticket-description">Description</label>
+        <span class="character-count">{{ form.controls.description.value.length }}/2000</span>
+      </div>
+      <textarea
+        id="ticket-description"
+        formControlName="description"
+        maxlength="2000"
+        rows="5"
+        placeholder="Add context, steps to reproduce, or useful links..."
+        [class.field-invalid]="form.controls.description.invalid && form.controls.description.touched"
+      ></textarea>
+      @if (form.controls.description.hasError('maxlength') && form.controls.description.touched) {
+        <span class="field-error">Description must be 2000 characters or fewer.</span>
+      } @else {
+        <span class="field-hint">Optional · up to 2000 characters</span>
+      }
+    </div>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="ticket-status">Status <span class="required-mark">*</span></label>
+        <select
+          id="ticket-status"
+          formControlName="status"
+          [class.field-invalid]="form.controls.status.invalid && (form.controls.status.touched || submitted())"
+        >
+          @for (status of statuses; track status.value) {
+            <option [value]="status.value">{{ status.label }}</option>
+          }
+        </select>
+        @if (form.controls.status.invalid && (form.controls.status.touched || submitted())) {
+          <span class="field-error">Choose a valid ticket status.</span>
+        } @else {
+          <span class="field-hint">You can update this as work progresses.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="ticket-priority">Priority <span class="required-mark">*</span></label>
+        <select
+          id="ticket-priority"
+          formControlName="priority"
+          [class.field-invalid]="form.controls.priority.invalid && (form.controls.priority.touched || submitted())"
+        >
+          <option [ngValue]="null" disabled>Select priority</option>
+          @for (priority of priorities; track priority.value) {
+            <option [ngValue]="priority.value">{{ priority.label }}</option>
+          }
+        </select>
+        @if (form.controls.priority.invalid && (form.controls.priority.touched || submitted())) {
+          <span class="field-error">Choose a valid priority.</span>
+        } @else {
+          <span class="field-hint">Set the urgency for this work.</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="ticket-assignee">Assignee</label>
+      <input
+        id="ticket-assignee"
+        type="text"
+        formControlName="assignee"
+        placeholder="Name of the person responsible"
+      />
+      <span class="field-hint">Optional · leave blank if unassigned.</span>
+    </div>
+
+    <div class="form-actions">
+      <a class="button button-secondary" [routerLink]="cancelLink">Cancel</a>
+      <button class="button button-primary" type="submit" [disabled]="saving()">
+        @if (saving()) {
+          <span class="button-spinner"></span>
+          {{ isEdit ? 'Saving changes…' : 'Creating ticket…' }}
+        } @else {
+          {{ isEdit ? 'Save changes' : 'Create ticket' }}
+        }
+      </button>
+    </div>
+  </form>
+}

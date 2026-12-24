@@ -1,4 +1,8 @@
 import {
+  ApiProperty,
+  ApiPropertyOptional,
+} from '@nestjs/swagger';
+import {
   Column,
   CreateDateColumn,
   Entity,
@@ -6,29 +10,53 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-/**
- * TODO (you implement): model the Ticket.
- * Required fields from the brief:
- *   title      string   required, 3..120 chars
- *   description string  optional, max 2000 chars
- *   status     'open' | 'in_progress' | 'done'   default 'open'
- *   priority   'low' | 'medium' | 'high'         required
- *   assignee   string   optional
- *
- * The id + timestamps below are done for you. Add the columns above.
- */
+export enum TicketStatus {
+  Open = 'open',
+  InProgress = 'in_progress',
+  Done = 'done',
+}
+
+export enum TicketPriority {
+  Low = 'low',
+  Medium = 'medium',
+  High = 'high',
+}
+
 @Entity('tickets')
 export class Ticket {
+  @ApiProperty({ format: 'uuid' })
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
-  // TODO: add your columns here, e.g.
-  // @Column({ length: 120 })
-  // title: string;
+  @ApiProperty({ minLength: 3, maxLength: 120 })
+  @Column({ length: 120 })
+  title!: string;
 
+  @ApiPropertyOptional({ maxLength: 2000 })
+  @Column({ type: 'text', nullable: true })
+  description?: string;
+
+  @ApiProperty({ enum: TicketStatus, default: TicketStatus.Open })
+  @Column({
+    type: 'simple-enum',
+    enum: TicketStatus,
+    default: TicketStatus.Open,
+  })
+  status!: TicketStatus;
+
+  @ApiProperty({ enum: TicketPriority })
+  @Column({ type: 'simple-enum', enum: TicketPriority })
+  priority!: TicketPriority;
+
+  @ApiPropertyOptional()
+  @Column({ type: 'text', nullable: true })
+  assignee?: string;
+
+  @ApiProperty()
   @CreateDateColumn()
-  createdAt: Date;
+  createdAt!: Date;
 
+  @ApiProperty()
   @UpdateDateColumn()
-  updatedAt: Date;
+  updatedAt!: Date;
 }

@@ -1,0 +1,159 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">WORKSPACE / TICKETS</p>
+    <h1>Tickets</h1>
+    <p class="page-description">
+      Track issues, assign ownership, and keep every task moving forward.
+    </p>
+  </div>
+  <a class="button button-primary" routerLink="/tickets/new">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+    New ticket
+  </a>
+</section>
+
+<section class="filter-panel" aria-label="Filter tickets">
+  <label class="search-control">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="10.8" cy="10.8" r="6.3" />
+      <path d="m15.4 15.4 4.1 4.1" />
+    </svg>
+    <input
+      type="search"
+      [formControl]="searchControl"
+      placeholder="Search by ticket title..."
+      aria-label="Search tickets by title"
+    />
+  </label>
+
+  <div class="filter-selects">
+    <label class="select-control">
+      <span class="sr-only">Filter by status</span>
+      <select [formControl]="statusControl">
+        <option value="">All statuses</option>
+        @for (status of statuses; track status.value) {
+          <option [value]="status.value">{{ status.label }}</option>
+        }
+      </select>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="m4 6 4 4 4-4" />
+      </svg>
+    </label>
+    <label class="select-control">
+      <span class="sr-only">Filter by priority</span>
+      <select [formControl]="priorityControl">
+        <option value="">All priorities</option>
+        @for (priority of priorities; track priority.value) {
+          <option [value]="priority.value">{{ priority.label }}</option>
+        }
+      </select>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="m4 6 4 4 4-4" />
+      </svg>
+    </label>
+  </div>
+</section>
+
+<section class="ticket-list-panel">
+  <div class="list-panel-heading">
+    <div>
+      <h2>All tickets</h2>
+      @if (!loading() && !error()) {
+        <span class="result-count">{{ resultCountLabel() }}</span>
+      }
+    </div>
+    <button class="icon-button refresh-button" type="button" (click)="retry()" aria-label="Refresh tickets">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M16.2 8A6.4 6.4 0 0 0 5 5.3L3.8 6.5M3.8 6.5V3.8M3.8 6.5h2.7M3.8 12A6.4 6.4 0 0 0 15 14.7l1.2-1.2m0 0v2.7m0-2.7h-2.7" />
+      </svg>
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="list-loading" aria-label="Loading tickets">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <div class="loading-row">
+          <span class="loading-title"></span>
+          <span class="loading-pill"></span>
+          <span class="loading-pill"></span>
+          <span class="loading-name"></span>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="empty-state" role="alert">
+      <div class="empty-icon error-icon">!</div>
+      <h3>Tickets didn’t load</h3>
+      <p>{{ error() }}</p>
+      <button class="button button-secondary" type="button" (click)="retry()">
+        Try again
+      </button>
+    </div>
+  } @else if (tickets().length > 0) {
+    <div class="ticket-table" role="table" aria-label="Tickets">
+      <div class="table-header" role="row">
+        <span role="columnheader">Ticket</span>
+        <span role="columnheader">Status</span>
+        <span role="columnheader">Priority</span>
+        <span role="columnheader">Assignee</span>
+        <span class="row-arrow-heading" role="columnheader"></span>
+      </div>
+      @for (ticket of tickets(); track ticket.id) {
+        <a
+          class="ticket-row"
+          role="row"
+          [routerLink]="['/tickets', ticket.id]"
+          [attr.aria-label]="'Open ticket: ' + ticket.title"
+        >
+          <span class="ticket-cell ticket-title-cell" role="cell">
+            <span class="ticket-reference">#{{ ticket.id | slice: 0 : 8 }}</span>
+            <strong>{{ ticket.title }}</strong>
+          </span>
+          <span class="ticket-cell" role="cell">
+            <span class="status-badge" [class]="'status-badge status-' + ticket.status">
+              <span class="badge-dot"></span>
+              {{ statusLabel(ticket.status) }}
+            </span>
+          </span>
+          <span class="ticket-cell" role="cell">
+            <span class="priority-badge" [class]="'priority-badge priority-' + ticket.priority">
+              <span class="priority-indicator"></span>
+              {{ priorityLabel(ticket.priority) }}
+            </span>
+          </span>
+          <span class="ticket-cell assignee-cell" role="cell">
+            @if (ticket.assignee) {
+              <span class="assignee-avatar">{{ ticket.assignee.slice(0, 1).toUpperCase() }}</span>
+              <span>{{ ticket.assignee }}</span>
+            } @else {
+              <span class="unassigned"><span></span>Unassigned</span>
+            }
+          </span>
+          <span class="ticket-cell row-arrow" role="cell" aria-hidden="true">→</span>
+        </a>
+      }
+    </div>
+  } @else {
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="5" y="4" width="14" height="16" rx="2.5" />
+          <path d="M9 9h6M9 12h6M9 15h3" />
+        </svg>
+      </div>
+      @if (searchControl.value || statusControl.value || priorityControl.value) {
+        <h3>No matching tickets</h3>
+        <p>Try changing your search or clearing one of the filters.</p>
+        <button class="button button-secondary" type="button" (click)="clearFilters()">
+          Clear filters
+        </button>
+      } @else {
+        <h3>You’re all caught up</h3>
+        <p>Create your first ticket to start tracking work in this workspace.</p>
+        <a class="button button-primary" routerLink="/tickets/new">Create a ticket</a>
+      }
+    </div>
+  }
+</section>

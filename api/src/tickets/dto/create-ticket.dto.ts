@@ -1,14 +1,36 @@
-// TODO (you implement): define and VALIDATE the create payload with class-validator.
-// Example of the kind of decorators you'll use:
-//   import { IsString, Length, IsOptional, IsEnum } from 'class-validator';
-//   import { ApiProperty } from '@nestjs/swagger';
-//
-//   @ApiProperty()
-//   @IsString()
-//   @Length(3, 120)
-//   title: string;
-//
-// Add fields for: title, description?, status?, priority, assignee?
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsEnum,
+  IsString,
+  Length,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
+import { TicketPriority, TicketStatus } from '../ticket.entity';
+
 export class CreateTicketDto {
-  // TODO: add validated fields here
+  @ApiProperty({ minLength: 3, maxLength: 120 })
+  @IsString()
+  @Length(3, 120)
+  title!: string;
+
+  @ApiPropertyOptional({ maxLength: 2000 })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsString()
+  @MaxLength(2000)
+  description?: string;
+
+  @ApiPropertyOptional({ enum: TicketStatus, default: TicketStatus.Open })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsEnum(TicketStatus)
+  status?: TicketStatus;
+
+  @ApiProperty({ enum: TicketPriority })
+  @IsEnum(TicketPriority)
+  priority!: TicketPriority;
+
+  @ApiPropertyOptional()
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsString()
+  assignee?: string;
 }

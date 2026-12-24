@@ -81,33 +81,65 @@ textarea:focus-visible {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   padding: 0 8px;
   color: #fff;
   text-decoration: none;
-  font-size: 16px;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-name {
+  color: #f7f8ff;
+  font-size: 15px;
   font-weight: 720;
   letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.brand-caption {
+  color: #8892ad;
+  font-size: 7px;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  line-height: 1.2;
 }
 
 .brand-mark {
   display: grid;
-  width: 31px;
-  height: 31px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 13%);
-  border-radius: 9px;
-  background: linear-gradient(145deg, #737ef0, #4e5ac5);
-  box-shadow: 0 3px 8px rgb(22 27 58 / 30%);
+  border: 1px solid rgb(208 214 255 / 28%);
+  border-radius: 11px;
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 18%), transparent 58%),
+    linear-gradient(145deg, #7484ff 0%, #596be8 52%, #4856c8 100%);
+  box-shadow:
+    0 5px 13px rgb(54 67 164 / 34%),
+    inset 0 1px rgb(255 255 255 / 24%);
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
 .brand-mark svg {
-  width: 20px;
-  height: 20px;
+  width: 23px;
+  height: 23px;
   stroke: #fff;
-  stroke-width: 1.5;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.brand:hover .brand-mark {
+  transform: translateY(-1px);
+  box-shadow:
+    0 7px 16px rgb(54 67 164 / 42%),
+    inset 0 1px rgb(255 255 255 / 24%);
 }
 
 .workspace-label {
@@ -382,7 +414,7 @@ textarea:focus-visible {
     padding: 0;
   }
 
-  .brand > span:last-child,
+  .brand-copy,
   .workspace-label,
   .nav-link > span,
   .sidebar-user,

@@ -159,42 +159,48 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 19px;
+  margin-top: 17px;
 }
 
 .priority-count {
   display: grid;
-  grid-template-columns: 7px 1fr;
+  grid-template-columns: 8px 1fr;
   align-items: center;
-  gap: 3px 5px;
+  gap: 4px 5px;
   color: #828c9d;
   font-size: 10px;
 }
 
 .priority-count strong {
   grid-column: 2;
+  grid-row: 2;
   color: #263248;
   font-size: 15px;
   font-weight: 650;
 }
 
 .priority-dot {
-  grid-row: span 2;
-  width: 6px;
-  height: 6px;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
 }
 
 .low-dot {
   background: #4aa77d;
+  box-shadow: 0 0 0 2px #e8f4ed;
 }
 
 .medium-dot {
   background: #e1a33f;
+  box-shadow: 0 0 0 2px #fff3dc;
 }
 
 .high-dot {
   background: #e27668;
+  box-shadow: 0 0 0 2px #ffebe8;
 }
 
 .stats-skeleton .skeleton-card {

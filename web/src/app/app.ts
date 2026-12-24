@@ -17,12 +17,16 @@ import { TicketStatsPanel } from './features/tickets/ticket-stats';
         <a class="brand" routerLink="/tickets" aria-label="Issueflow home">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
-              <path d="M5 5.75h14v12.5H5z" />
-              <path d="m8 10 2.2 2.2L16 7" />
-              <path d="M8 15h8" />
+              <path d="M5 6.5h5.25a3 3 0 0 1 0 6H9.2a3 3 0 0 0 0 6h9.3" />
+              <path d="m15.5 15.5 3 3-3 3" />
+              <circle cx="5" cy="6.5" r="1.25" fill="currentColor" stroke="none" />
+              <circle cx="9.2" cy="12.5" r="1.25" fill="currentColor" stroke="none" />
             </svg>
           </span>
-          <span>issueflow</span>
+          <span class="brand-copy">
+            <span class="brand-name">Issueflow</span>
+            <span class="brand-caption">ISSUE TRACKING</span>
+          </span>
         </a>
 
         <div class="workspace-label">WORKSPACE</div>

@@ -6,29 +6,45 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-/**
- * TODO (you implement): model the Ticket.
- * Required fields from the brief:
- *   title      string   required, 3..120 chars
- *   description string  optional, max 2000 chars
- *   status     'open' | 'in_progress' | 'done'   default 'open'
- *   priority   'low' | 'medium' | 'high'         required
- *   assignee   string   optional
- *
- * The id + timestamps below are done for you. Add the columns above.
- */
+export enum TicketStatus {
+  Open = 'open',
+  InProgress = 'in_progress',
+  Done = 'done',
+}
+
+export enum TicketPriority {
+  Low = 'low',
+  Medium = 'medium',
+  High = 'high',
+}
+
 @Entity('tickets')
 export class Ticket {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
-  // TODO: add your columns here, e.g.
-  // @Column({ length: 120 })
-  // title: string;
+  @Column({ length: 120 })
+  title!: string;
+
+  @Column({ type: 'text', nullable: true })
+  description?: string;
+
+  @Column({
+    type: 'simple-enum',
+    enum: TicketStatus,
+    default: TicketStatus.Open,
+  })
+  status!: TicketStatus;
+
+  @Column({ type: 'simple-enum', enum: TicketPriority })
+  priority!: TicketPriority;
+
+  @Column({ type: 'text', nullable: true })
+  assignee?: string;
 
   @CreateDateColumn()
-  createdAt: Date;
+  createdAt!: Date;
 
   @UpdateDateColumn()
-  updatedAt: Date;
+  updatedAt!: Date;
 }
